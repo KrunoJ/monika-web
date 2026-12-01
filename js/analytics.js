@@ -1,8 +1,10 @@
 (() => {
   const MEASUREMENT_ID = "G-D8HJQ28QG6";
   const STORAGE_KEY = "mj_analytics_consent";
+  const COOKIE_NAME = "mj_analytics_consent";
   const ACCEPTED = "granted";
   const DENIED = "denied";
+  const CONSENT_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 
   const privacyHref = (() => {
     const script = document.currentScript;
@@ -13,12 +15,54 @@
 
   let gaReady = false;
 
+  const isValidConsent = (value) => value === ACCEPTED || value === DENIED;
+
+  const cookieDomain = () => {
+    const host = window.location.hostname;
+    if (host === "monikajagic.com" || host.endsWith(".monikajagic.com")) {
+      return "; Domain=.monikajagic.com";
+    }
+    return "";
+  };
+
+  const readConsentCookie = () => {
+    const parts = String(document.cookie || "").split(";");
+    for (const part of parts) {
+      const trimmed = part.trim();
+      if (!trimmed.startsWith(`${COOKIE_NAME}=`)) continue;
+      const value = decodeURIComponent(trimmed.slice(COOKIE_NAME.length + 1));
+      return isValidConsent(value) ? value : null;
+    }
+    return null;
+  };
+
+  const writeConsentCookie = (value) => {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie =
+      `${COOKIE_NAME}=${encodeURIComponent(value)}; Path=/; Max-Age=${CONSENT_MAX_AGE}; SameSite=Lax` +
+      cookieDomain() +
+      secure;
+  };
+
   const readConsent = () => {
     try {
-      return localStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (isValidConsent(stored)) return stored;
     } catch (_) {
-      return null;
+      /* private mode / blocked storage */
     }
+
+    const fromCookie = readConsentCookie();
+    if (fromCookie) {
+      try {
+        localStorage.setItem(STORAGE_KEY, fromCookie);
+      } catch (_) {
+        /* ignore */
+      }
+      return fromCookie;
+    }
+
+    return null;
   };
 
   const writeConsent = (value) => {
@@ -26,6 +70,11 @@
       localStorage.setItem(STORAGE_KEY, value);
     } catch (_) {
       /* ignore quota / private mode */
+    }
+    try {
+      writeConsentCookie(value);
+    } catch (_) {
+      /* ignore cookie write failures */
     }
   };
 
@@ -134,20 +183,22 @@
           <div class="cookie-banner__copy">
             <p id="cookie-banner-title" class="cookie-banner__title">nije kroasan iz Dubravice 🥐</p>
             <p id="cookie-banner-text" class="cookie-banner__text">
-              Ali su kolačići koji mi pomažu vidjeti kako koristiš web i što mogu poboljšati. One koji nisu nužni uključit ću samo ako kažeš da može!
+              ali su kolačići koji mi pomažu razumjeti kako mogu poboljšati web iskustvo!
             </p>
             ${privacyLinkHtml}
           </div>
-          <div class="cookie-banner__actions">
-            <button type="button" class="cookie-banner__btn cookie-banner__btn--deny" data-cookie-deny>
-              Ne, hvala
-            </button>
-            <button type="button" class="cookie-banner__btn cookie-banner__btn--text" data-cookie-settings-open>
-              Postavke
-            </button>
+          <div class="cookie-banner__actions cookie-banner__actions--notice">
             <button type="button" class="cookie-banner__btn cookie-banner__btn--accept" data-cookie-accept>
-              Prihvaćam analitičke
+              Prihvaćam
             </button>
+            <div class="cookie-banner__secondary">
+              <button type="button" class="cookie-banner__btn cookie-banner__btn--deny" data-cookie-deny>
+                Ne volim kolačiće
+              </button>
+              <button type="button" class="cookie-banner__btn cookie-banner__btn--text" data-cookie-settings-open>
+                Postavke
+              </button>
+            </div>
           </div>
         </div>
 
@@ -177,11 +228,8 @@
             </div>
           </div>
           <div class="cookie-banner__actions cookie-banner__actions--settings">
-            <button type="button" class="cookie-banner__btn cookie-banner__btn--deny" data-cookie-save>
+            <button type="button" class="cookie-banner__btn cookie-banner__btn--accept" data-cookie-save>
               Spremi postavke
-            </button>
-            <button type="button" class="cookie-banner__btn cookie-banner__btn--accept" data-cookie-accept>
-              Prihvaćam analitičke
             </button>
           </div>
         </div>

@@ -3,3 +3,15 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+api/meetup/config.local.php
+api/meetup/data/inventory.json
+api/meetup/data/inventory.local.json
+api/meetup/data/inventory.json.tmp
+api/meetup/data/inventory.local.json.tmp
+
+api/meetup/tools/*.key
+api/meetup/data/.force-sold-29-done
+
+api/meetup/data/.force-reset-sold-0-done
+
+api/meetup/data/.force-reset-sold-0b-done

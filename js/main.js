@@ -25,12 +25,16 @@
     if (path.includes("/dizajn-e-knjiga") || path.includes("/landing-stranice")) {
       return null;
     }
+    if (path.includes("/meetup")) {
+      return null;
+    }
     if (path.includes("/biznis-okvir") || path.includes("/case-study")) {
       return "biznis-okvir";
     }
     if (path.includes("/newsletter-sustav")) {
       return "newsletter-sustav";
     }
+    if (path.includes("/resursi")) return "resursi";
     if (path.includes("/o-meni")) return "o-meni";
     return "home";
   };
@@ -40,6 +44,7 @@
       const path = normalizePath(new URL(anchor.href, window.location.href).pathname);
       if (path.includes("/biznis-okvir")) return "biznis-okvir";
       if (path.includes("/newsletter-sustav")) return "newsletter-sustav";
+      if (path.includes("/resursi")) return "resursi";
       if (path.includes("/o-meni")) return "o-meni";
       return "home";
     } catch (_) {
@@ -74,6 +79,41 @@
   } else {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
+
+  /* Lock homepage photo-hero height once on mobile (avoids URL-bar zoom-on-scroll) */
+  const lockPhotoHeroHeight = () => {
+    const hero = document.querySelector(".hero--photo-bg");
+    if (!hero) return;
+    const mobile = window.matchMedia("(max-width: 959px)");
+    if (!mobile.matches) {
+      hero.style.removeProperty("--hero-lock-h");
+      delete hero.dataset.heroHeightLocked;
+      return;
+    }
+    if (hero.dataset.heroHeightLocked === "1") return;
+    // Visible viewport minus sticky header so CTA stays on-screen
+    // (hero sits below .site-header, not under it).
+    const visibleH =
+      window.visualViewport && window.visualViewport.height
+        ? window.visualViewport.height
+        : window.innerHeight;
+    const header = document.querySelector(".site-header");
+    const headerH = header ? header.getBoundingClientRect().height : 0;
+    const lockH = Math.max(320, Math.round(visibleH - headerH));
+    hero.style.setProperty("--hero-lock-h", `${lockH}px`);
+    hero.dataset.heroHeightLocked = "1";
+  };
+  lockPhotoHeroHeight();
+  window.addEventListener("orientationchange", () => {
+    const hero = document.querySelector(".hero--photo-bg");
+    if (hero) delete hero.dataset.heroHeightLocked;
+    window.setTimeout(lockPhotoHeroHeight, 250);
+  });
+  window.matchMedia("(max-width: 959px)").addEventListener("change", () => {
+    const hero = document.querySelector(".hero--photo-bg");
+    if (hero) delete hero.dataset.heroHeightLocked;
+    lockPhotoHeroHeight();
+  });
 
   /* ---------- Live browser previews (Biznis okvir + Landing portfolio) ---------- */
   const BO_IMPL = {
@@ -351,4 +391,58 @@
   };
 
   document.querySelectorAll(".bo-browser").forEach(initBrowserPreview);
+
+  /* Looping typewriter beside Biznis okvir process step 03 */
+  const initTypewriters = () => {
+    const nodes = document.querySelectorAll("[data-typewriter]");
+    if (!nodes.length) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    nodes.forEach((root) => {
+      const target = root.querySelector(".process__typewriter-text");
+      const full = (root.getAttribute("data-typewriter-text") || "")
+        .replace(/&#10;/g, "\n")
+        .replace(/\\n/g, "\n");
+      if (!target || !full) return;
+
+      if (reduced) {
+        target.textContent = full;
+        return;
+      }
+
+      let i = 0;
+      let phase = "type"; // type | hold | clear
+
+      const tick = () => {
+        if (phase === "type") {
+          i += 1;
+          target.textContent = full.slice(0, i);
+          if (i >= full.length) {
+            phase = "hold";
+            window.setTimeout(tick, 2200);
+            return;
+          }
+          window.setTimeout(tick, 55);
+          return;
+        }
+
+        if (phase === "hold") {
+          phase = "clear";
+          window.setTimeout(tick, 280);
+          return;
+        }
+
+        // clear
+        i = 0;
+        target.textContent = "";
+        phase = "type";
+        window.setTimeout(tick, 420);
+      };
+
+      window.setTimeout(tick, 400);
+    });
+  };
+
+  initTypewriters();
 })();
