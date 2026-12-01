@@ -5731,10 +5731,17 @@
 }
 
 .lp-includes {
+  display: grid;
+  gap: clamp(2rem, 3.5vw, 2.5rem);
   margin-top: clamp(3.5rem, 5vw, 4rem);
   padding-top: 0;
   border-top: 0;
   max-width: 53.125rem;
+}
+
+.lp-includes__item {
+  margin: 0;
+  min-width: 0;
 }
 
 .lp-includes__label {
@@ -5754,6 +5761,19 @@
   font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--color-body);
+}
+
+.lp-includes__text + .lp-includes__text {
+  margin-top: 0.875rem;
+}
+
+@media (min-width: 900px) {
+  .lp-includes {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2.5rem, 4vw, 3.5rem);
+    row-gap: 0;
+    max-width: none;
+  }
 }
 
 /* Landing choose: brick band ending after “Obje opcije uključuju” */
@@ -5833,11 +5853,44 @@
 }
 
 .lp-process__copy {
+  display: grid;
+  gap: 1rem;
   margin: 0;
   font-family: var(--font-body);
   font-size: 1.0625rem;
   line-height: 1.65;
   color: var(--color-body);
+}
+
+.lp-process__copy p {
+  margin: 0;
+}
+
+.lp-process__method {
+  margin-top: clamp(2.25rem, 3.5vw, 2.75rem);
+}
+
+.lp-process__method-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.2vw, 1.55rem);
+  max-width: 24ch;
+  line-height: 1.25;
+  text-transform: lowercase;
+  color: var(--color-heading);
+}
+
+.lp-process__method-copy {
+  display: grid;
+  gap: 1rem;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-body);
+}
+
+.lp-process__method-copy p {
+  margin: 0;
 }
 
 .lp-process__facts {
@@ -5850,6 +5903,7 @@
 
 .lp-process__fact {
   margin: 0;
+  min-width: 0;
 }
 
 .lp-process__fact-label {
@@ -5874,9 +5928,9 @@
 
 @media (min-width: 768px) {
   .lp-process__facts {
-    grid-template-columns: auto auto;
-    column-gap: clamp(3.75rem, 5.5vw, 5rem);
-    row-gap: 0;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2.5rem, 4vw, 4rem);
+    row-gap: 1.5rem;
     align-items: start;
   }
 }
